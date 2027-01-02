@@ -13,11 +13,42 @@ float euclidean(const vector<float>& a, const vector<float>& b) {
     }
     return sqrt(sum);
 }
+vector<vector<float>> kmeans(const vector<vector<float>>& data, size_t nlist) {
+    // starting centroids: data mein se barabar doori par
+    vector<vector<float>> centroids;
+    for (size_t c = 0; c < nlist; c++)
+        centroids.push_back(data[c * data.size() / nlist]);
 
+    vector<int> group(data.size(), -1);
+    for (int iter = 0; iter < 100; iter++) {
+        bool changed = false;
+        for (size_t i = 0; i < data.size(); i++) {
+            int best = 0;
+            for (size_t c = 1; c < nlist; c++)
+                if (euclidean(data[i], centroids[c]) < euclidean(data[i], centroids[best]))
+                    best = c;
+            if (group[i] != best) { group[i] = best; changed = true; }
+        }
+        if (!changed) break;
+
+        for (size_t c = 0; c < nlist; c++) {
+            vector<float> sum(data[0].size(), 0);
+            int count = 0;
+            for (size_t i = 0; i < data.size(); i++)
+                if (group[i] == (int)c) {
+                    for (size_t j = 0; j < sum.size(); j++) sum[j] += data[i][j];
+                    count++;
+                }
+            if (count > 0)
+                for (size_t j = 0; j < sum.size(); j++) centroids[c][j] = sum[j] / count;
+        }
+    }
+    return centroids;
+}
 int main() {
     vector<int> ids = {101, 102, 103, 104};                          // A B C D
     vector<vector<float>> data = {{1, 1}, {2, 1}, {8, 8}, {9, 8}};
-    vector<vector<float>> centroids = {{1.5, 1}, {8.5, 8}};          // k-means se
+    vector<vector<float>> centroids = kmeans(data, 2);          // k-means se
     vector<float> q = {8, 7};
     size_t k = 3, nprobe = 1;
 
